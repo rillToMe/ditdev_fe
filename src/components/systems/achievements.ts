@@ -1,4 +1,5 @@
 import type { SectionId } from '../../data/site'
+import { EXPLORABLE } from '../../data/site'
 
 /* ── Achievement catalogue ────────────────────────────────────────────
    Every entry maps to a real, observable user action so the HUD meters
@@ -40,5 +41,5 @@ export const ACHIEVEMENT_MAP: Record<AchievementId, AchievementDef> = Object.fro
 export const TOTAL_ACHIEVEMENTS = ACHIEVEMENTS.length
 
 /** Zones the player must visit for EXPLORER. */
-export const EXPLORE_TARGET = 8 as const
+export const EXPLORE_TARGET = EXPLORABLE.length
 export type VisitedZones = Set<SectionId>

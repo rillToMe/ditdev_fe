@@ -110,7 +110,7 @@ export default function Navbar() {
           </button>
 
           {/* Desktop nav — glyph + label; the active item carries a sliding underline */}
-          <ul className="hidden md:flex items-center gap-0.5 relative">
+          <ul className="hidden lg:flex items-center gap-0.5 relative">
             {NAV_ITEMS.map(item => {
               const isActive = active === item.id
               const isVisited = visited.has(item.id)
@@ -155,7 +155,7 @@ export default function Navbar() {
           {/* Mobile toggle */}
           <div className="flex items-center gap-3 shrink-0">
             <button
-              className="md:hidden flex flex-col gap-1.5 p-2"
+              className="lg:hidden flex flex-col gap-1.5 p-2"
               onClick={() => setMenuOpen(o => !o)}
               aria-label={menuOpen ? 'Close map' : 'Open map'}
               aria-expanded={menuOpen}
@@ -176,7 +176,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.2, ease: EASE.snap }}
-            className="fixed top-14 left-0 right-0 z-40 bg-bg-primary/97 backdrop-blur-lg border-b border-pixel-blue/20 md:hidden"
+            className="fixed top-14 left-0 right-0 z-40 bg-bg-primary/97 backdrop-blur-lg border-b border-pixel-blue/20 lg:hidden"
           >
             <ul className="flex flex-col p-3 gap-1">
               {NAV_ITEMS.map(item => {

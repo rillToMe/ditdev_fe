@@ -217,7 +217,7 @@ export default function GitHubActivity() {
       <div ref={ref} className="max-w-6xl mx-auto px-6">
         <ZoneHeader
           variant="terminal"
-          index="07"
+          index="08"
           tag="telemetry"
           title="Build"
           accent="Telemetry"

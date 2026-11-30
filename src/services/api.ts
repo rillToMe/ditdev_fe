@@ -5,6 +5,8 @@ import type {
   ContactMessage,
   Project,
   Stat,
+  TimelineCategory,
+  TimelineEntry,
 } from '../types/api'
 
 const API_URL = import.meta.env.VITE_API_URL || '/api'
@@ -27,6 +29,11 @@ export const certificatesAPI = {
 export const statsAPI = {
   getAll: () => api.get<ApiResponse<Stat[]>>('/stats'),
   getByKey: (key: string) => api.get<ApiResponse<Stat>>(`/stats/${key}`),
+}
+
+export const journeyAPI = {
+  getAll: (category: TimelineCategory, signal?: AbortSignal) =>
+    api.get<ApiResponse<TimelineEntry[]>>('/journey', { params: { category }, signal }),
 }
 
 export const contactAPI = {

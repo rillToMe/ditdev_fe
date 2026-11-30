@@ -160,8 +160,8 @@ export default function RagManager() {
           </div>
 
           <p className="admin-hint" style={{ fontSize: 12.5, lineHeight: 1.7 }}>
-            Adding or editing a project or certificate updates the index automatically.
-            A full rebuild is only needed after the chunk format itself changes.
+            Adding, editing, or deleting projects, certificates, education, or work experience updates the index automatically.
+            Rebuild to reload all current database records after a missed update or a chunk format change.
           </p>
         </div>
       )}

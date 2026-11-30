@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion'
 // Deep imports (allowed — pixelarticons ships no `exports` map) so the dev
-// server prebundles only the eight glyphs we actually use, instead of the
+// server prebundles only the nine glyphs we actually use, instead of the
 // full 1036-icon `pixelarticons/react` barrel (~1.4 MB).
 import { BookOpen } from 'pixelarticons/react/BookOpen'
 import { Chart }    from 'pixelarticons/react/Chart'
 import { Gamepad }  from 'pixelarticons/react/Gamepad'
+import { Flag }     from 'pixelarticons/react/Flag'
 import { Home }     from 'pixelarticons/react/Home'
 import { Mail }     from 'pixelarticons/react/Mail'
 import { Star }     from 'pixelarticons/react/Star'
@@ -30,6 +31,7 @@ const GLYPHS = {
   trophy:   Trophy,
   star:     Star,
   book:     BookOpen,
+  flag:     Flag,
   chart:    Chart,
   mail:     Mail,
 } as const

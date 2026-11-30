@@ -26,15 +26,16 @@ export const NAV_ITEMS = [
   { id: 'certificates', label: 'Certificates', index: '04', icon: 'trophy'   },
   { id: 'skills',       label: 'Skills',       index: '05', icon: 'star'     },
   { id: 'education',    label: 'Quest Log',    index: '06', icon: 'book'     },
-  { id: 'github',       label: 'Activity',     index: '07', icon: 'chart'    },
-  { id: 'contact',      label: 'Contact',      index: '08', icon: 'mail'     },
+  { id: 'work',         label: 'Career Quest', index: '07', icon: 'flag'     },
+  { id: 'github',       label: 'Activity',     index: '08', icon: 'chart'    },
+  { id: 'contact',      label: 'Contact',      index: '09', icon: 'mail'     },
 ] as const
 
 export type SectionId = (typeof NAV_ITEMS)[number]['id']
 
 /** Zones counted for the HUD "map explored" meter. */
 export const EXPLORABLE: readonly SectionId[] = [
-  'home', 'about', 'projects', 'certificates', 'skills', 'education', 'github', 'contact',
+  'home', 'about', 'projects', 'certificates', 'skills', 'education', 'work', 'github', 'contact',
 ]
 
 export const SOCIALS = [

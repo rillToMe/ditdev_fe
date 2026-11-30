@@ -32,6 +32,7 @@ import Contact           from './components/Contact'
 import Footer            from './components/Footer'
 const GitHubActivity = lazy(() => import('./components/GithubActivity'))
 import Education        from './components/Education'
+import WorkExperience   from './components/WorkExperience'
 
 // chat ai
 const ChangliChat = lazy(() => import('./chat-ai/components/ChangliChat'))
@@ -147,6 +148,7 @@ function Portfolio() {
 
           <Skills />
           <Education />
+          <WorkExperience />
           <GitHubActivity />
           <Contact />
         </main>

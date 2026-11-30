@@ -63,7 +63,7 @@ export default function Contact() {
       <div ref={ref} className="max-w-6xl mx-auto px-6">
         <ZoneHeader
           variant="banner"
-          index="08"
+          index="09"
           tag="NPC DIALOGUE"
           title="Start a"
           accent="New Quest"

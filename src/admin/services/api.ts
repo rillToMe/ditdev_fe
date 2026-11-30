@@ -10,6 +10,8 @@ import type {
   RagStatusResponse,
   Stat,
   StatInput,
+  TimelineEntry,
+  TimelineInput,
   UploadResponse,
 } from '../../types/api'
 
@@ -225,6 +227,28 @@ const api = {
     return this.request(`/stats/${key}`, {
       method: 'DELETE',
     })
+  },
+
+  getTimeline(): Promise<ApiResponse<TimelineEntry[]>> {
+    return this.request<ApiResponse<TimelineEntry[]>>('/journey', { skipAuth: true })
+  },
+
+  createTimelineEntry(data: TimelineInput): Promise<ApiResponse<TimelineEntry>> {
+    return this.request<ApiResponse<TimelineEntry>>('/journey', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  },
+
+  updateTimelineEntry(id: number, data: TimelineInput): Promise<ApiResponse<TimelineEntry>> {
+    return this.request<ApiResponse<TimelineEntry>>(`/journey/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  },
+
+  deleteTimelineEntry(id: number): Promise<ApiResponse> {
+    return this.request(`/journey/${id}`, { method: 'DELETE' })
   },
 
   // RAG index

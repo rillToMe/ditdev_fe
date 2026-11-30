@@ -5,6 +5,29 @@ export interface ApiResponse<T = unknown> {
   message?: string
 }
 
+export type TimelineCategory = 'education' | 'work'
+
+export interface TimelineInput {
+  category: TimelineCategory
+  title: string
+  institution: string
+  period: string
+  location: string
+  description: string
+  employment_type: string
+  tags: string[]
+  status: 'ongoing' | 'completed'
+  color: string
+  icon: 'flag' | 'crown' | 'star' | 'scroll'
+  sort_order: number
+}
+
+export interface TimelineEntry extends TimelineInput {
+  id: number
+  created_at: string
+  updated_at: string
+}
+
 // Projects 
 export interface ProjectLink {
   type: string

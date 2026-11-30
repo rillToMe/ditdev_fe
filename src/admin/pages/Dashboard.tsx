@@ -1,19 +1,20 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, FolderOpen, Award, TrendingUp, Database,
-  RefreshCw, LogOut, Menu, ChevronRight, Layers, Sun, Moon,
+  RefreshCw, LogOut, Menu, ChevronRight, Layers, Sun, Moon, BookOpen, BriefcaseBusiness,
 } from 'lucide-react'
 import api from '../services/api'
-import type { Admin, Certificate, Project, Stat } from '../../types/api'
+import type { Admin, Certificate, Project, Stat, TimelineEntry } from '../../types/api'
 import type { LucideIcon } from 'lucide-react'
 import type { Theme } from '../theme'
 import ProjectsManager from '../components/ProjectsManager'
 import CertificatesManager from '../components/CertificatesManager'
 import StatsManager from '../components/StatsManager'
 import RagManager from '../components/RagManager'
+import TimelineManager from '../components/TimelineManager'
 
-type SectionKey = 'overview' | 'projects' | 'certificates' | 'stats' | 'rag'
+type SectionKey = 'overview' | 'projects' | 'certificates' | 'journey' | 'work' | 'stats' | 'rag'
 
 interface NavItem {
   key: SectionKey
@@ -25,6 +26,8 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
   { key: 'projects', label: 'Projects', icon: FolderOpen },
   { key: 'certificates', label: 'Certificates', icon: Award },
+  { key: 'journey', label: 'Journey', icon: BookOpen },
+  { key: 'work', label: 'Work Experience', icon: BriefcaseBusiness },
   { key: 'stats', label: 'Stats', icon: TrendingUp },
   { key: 'rag', label: 'RAG Index', icon: Database },
 ]
@@ -33,6 +36,8 @@ const PAGE_META: Record<SectionKey, { title: string; sub: string }> = {
   overview: { title: 'Overview', sub: 'A snapshot of your portfolio content' },
   projects: { title: 'Projects', sub: 'Create, edit and remove portfolio projects' },
   certificates: { title: 'Certificates', sub: 'Manage your achievements and credentials' },
+  journey: { title: 'Journey', sub: 'Education waypoints shown in Journey Map' },
+  work: { title: 'Work Experience', sub: 'Jobs and internships shown in Career Quest' },
   stats: { title: 'Stats', sub: 'Numbers shown in the About section' },
   rag: { title: 'RAG Index', sub: 'Knowledge the chatbot answers from' },
 }
@@ -49,6 +54,8 @@ export default function Dashboard({ admin, onLogout, theme, onToggleTheme }: Das
   const [projects, setProjects] = useState<Project[]>([])
   const [certificates, setCertificates] = useState<Certificate[]>([])
   const [stats, setStats] = useState<Stat[]>([])
+  const [timeline, setTimeline] = useState<TimelineEntry[]>([])
+  const [timelineError, setTimelineError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
 
@@ -56,12 +63,21 @@ export default function Dashboard({ admin, onLogout, theme, onToggleTheme }: Das
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  useEffect(() => { loadData() }, [])
+  const loadTimeline = useCallback(async () => {
+    try {
+      const response = await api.getTimeline()
+      if (!response.success || !Array.isArray(response.data)) throw new Error('Invalid timeline response')
+      setTimeline(response.data)
+      setTimelineError(null)
+    } catch (err) {
+      setTimelineError(err instanceof Error ? err.message : 'Unable to load timeline entries. Please try again.')
+    }
+  }, [])
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
     try {
-      const [p, c, s] = await Promise.all([api.getProjects(), api.getCertificates(), api.getStats()])
+      const [p, c, s] = await Promise.all([api.getProjects(), api.getCertificates(), api.getStats(), loadTimeline()])
       setProjects(p.data || [])
       setCertificates(c.data || [])
       setStats(s.data || [])
@@ -70,13 +86,16 @@ export default function Dashboard({ admin, onLogout, theme, onToggleTheme }: Das
     } finally {
       setLoading(false)
     }
-  }
+  }, [loadTimeline])
+
+  useEffect(() => { loadData() }, [loadData])
 
   const handleRefresh = async () => {
     setRefreshing(true)
     try {
       const [p, c, s] = await Promise.all([
         api.getProjects(), api.getCertificates(), api.getStats(),
+        loadTimeline(),
         new Promise(r => setTimeout(r, 400)),
       ])
       setProjects(p.data || [])
@@ -100,6 +119,8 @@ export default function Dashboard({ admin, onLogout, theme, onToggleTheme }: Das
     overview: null,
     projects: projects.length,
     certificates: certificates.length,
+    journey: timeline.filter(entry => entry.category === 'education').length,
+    work: timeline.filter(entry => entry.category === 'work').length,
     stats: stats.length,
     rag: null,
   }
@@ -232,6 +253,8 @@ export default function Dashboard({ admin, onLogout, theme, onToggleTheme }: Das
                 )}
                 {active === 'projects' && <ProjectsManager projects={projects} onUpdate={loadData} />}
                 {active === 'certificates' && <CertificatesManager certificates={certificates} onUpdate={loadData} />}
+                {active === 'journey' && <TimelineManager category="education" entries={timeline.filter(entry => entry.category === 'education')} error={timelineError} onUpdate={loadTimeline} />}
+                {active === 'work' && <TimelineManager category="work" entries={timeline.filter(entry => entry.category === 'work')} error={timelineError} onUpdate={loadTimeline} />}
                 {active === 'stats' && <StatsManager stats={stats} onUpdate={loadData} />}
                 {active === 'rag' && <RagManager />}
               </motion.div>
