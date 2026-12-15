@@ -1,6 +1,7 @@
+import Link from 'next/link'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { LogIn, Eye, EyeOff, ShieldCheck, AlertTriangle, Sun, Moon } from 'lucide-react'
+import { LogIn, Eye, EyeOff, AlertTriangle, Sun, Moon } from 'lucide-react'
 import api from '../services/api'
 import { inputCls, labelCls } from '../ui'
 import type { Theme } from '../theme'
@@ -59,10 +60,10 @@ export default function Login({ onLogin, theme, onToggleTheme }: LoginProps) {
         </button>
 
         <div className="admin-auth-mark">
-          <ShieldCheck size={26} />
+          <img src="/icon.svg" width="33" height="26" alt="" />
         </div>
 
-        <h1 className="admin-auth-title">Admin Console</h1>
+        <h1 className="admin-auth-title">DitDev Admin</h1>
         <p className="admin-auth-sub">Sign in to manage your portfolio content</p>
 
         <form onSubmit={handleSubmit} className="space-y-4" style={{ marginTop: 26 }}>
@@ -125,7 +126,7 @@ export default function Login({ onLogin, theme, onToggleTheme }: LoginProps) {
           >
             {loading ? (
               <>
-                <span className="admin-spinner admin-spinner--sm" style={{ borderTopColor: '#fff' }} />
+                <span className="admin-spinner admin-spinner--sm" style={{ borderTopColor: 'var(--a-accent-fg)' }} />
                 Signing in…
               </>
             ) : (
@@ -138,7 +139,7 @@ export default function Login({ onLogin, theme, onToggleTheme }: LoginProps) {
         </form>
 
         <p className="admin-auth-sub" style={{ marginTop: 24, fontSize: 12 }}>
-          Portfolio Admin · v2.0.0
+          <Link href="/">Back to portfolio</Link>
         </p>
       </motion.div>
     </motion.div>

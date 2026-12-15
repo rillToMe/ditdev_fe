@@ -74,7 +74,7 @@ export default function CertificatesManager({ certificates, onUpdate }: Certific
                 {/* Thumbnail */}
                 {cert.thumbnail ? (
                   <div className="admin-item-thumb">
-                    <img src={getImageUrl(cert.thumbnail) || undefined} alt={cert.title} />
+                    <img src={getImageUrl(cert.thumbnail) || undefined} alt={cert.title} style={{ objectFit: 'contain' }} />
                   </div>
                 ) : (
                   <div className="admin-item-thumb admin-item-thumb-fallback">

@@ -15,7 +15,7 @@ import type {
   UploadResponse,
 } from '../../types/api'
 
-const API_URL = import.meta.env.VITE_API_URL || '/api'
+const API_URL = '/api'
 
 interface ApiRequestOptions {
   method?: string
@@ -265,14 +265,4 @@ const api = {
 
 export default api
 
-// Helper untuk get image URL
-export const getImageUrl = (path?: string | null): string | null => {
-  if (!path) return null
-  // If already a full URL (Supabase or any CDN), return as is
-  if (path.startsWith('http://') || path.startsWith('https://')) {
-    return path
-  }
-  // Legacy local uploads (fallback)
-  const baseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000'
-  return `${baseUrl}${path}`
-}
+export { getImageUrl } from '../../lib/assets'

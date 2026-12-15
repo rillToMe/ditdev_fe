@@ -4,21 +4,22 @@
 
 export type Theme = 'light' | 'dark'
 
-const KEY = 'admin_theme'
+const KEY = 'admin_theme_v2'
 
 export function getStoredTheme(): Theme {
   try {
-    return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'
+    return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 
 export function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle('admin-light', theme === 'light')
+  document.documentElement.classList.toggle('admin-dark', theme === 'dark')
   try { localStorage.setItem(KEY, theme) } catch { /* ignore */ }
 }
 
 export function clearTheme() {
-  document.documentElement.classList.remove('admin-light')
+  document.documentElement.classList.remove('admin-light', 'admin-dark')
 }

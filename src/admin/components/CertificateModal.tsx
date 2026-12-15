@@ -250,7 +250,7 @@ export default function CertificateModal({ certificate, onClose, onSuccess }: Ce
                         style={{ borderRadius: 'var(--a-radius-sm)', border: '1px solid var(--a-border)' }}
                       >
                         <img src={getImageUrl(formData.thumbnail) || undefined} alt="Preview"
-                          className="w-full object-cover" style={{ height: 176, display: 'block' }} />
+                          className="w-full object-contain" style={{ height: 176, display: 'block' }} />
                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                           <span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, fontWeight: 600 }}>Preview</span>
                           <button
@@ -386,7 +386,7 @@ export default function CertificateModal({ certificate, onClose, onSuccess }: Ce
               image={imageToCrop}
               onComplete={handleCropComplete}
               onCancel={() => { setShowCropper(false); setImageToCrop(null); setSelectedFile(null) }}
-              aspectRatio={4 / 3}
+              aspectRatio="original"
             />
           )}
         </AnimatePresence>

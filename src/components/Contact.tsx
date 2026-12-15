@@ -1,273 +1,221 @@
-import { useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
-import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
-import { SiGithub, SiTiktok, SiInstagram, SiGmail } from 'react-icons/si'
-import type { IconType } from 'react-icons'
-import ZoneHeader from './systems/ZoneHeader'
-import PixelIcon from './systems/PixelIcon'
-import PixelButton from './systems/PixelButton'
-import { contactAPI } from '../services/api'
-import { SOCIALS, SITE } from '../data/site'
-import type { SocialId } from '../data/site'
-import { useTypewriter } from '../hooks/useTypewriter'
-import { assemble, stagger, scan } from '../lib/motion'
-import type { ContactMessage } from '../types/api'
+'use client'
 
-type FormStatus = 'idle' | 'sending' | 'sent' | 'error'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
+import { ArrowUp, ArrowUpRight, RotateCcw, Send, X } from 'lucide-react'
+import { SITE, SOCIALS } from '../data/site'
+import type { ChatMessage, ChatResponse } from '../types/api'
+import './contact.css'
 
-const PROMPTS = [
-  'A new quest appeared. Accept?',
-  'Speak, traveler. The guild is listening.',
-  'Your message will reach the realm.',
-]
+const Markdown = lazy(() => import('react-markdown'))
+const chatId = 'changli-chat'
+const suggestions = ['What games has Adit built?', 'What tools does Adit use?', 'Where did Adit study?']
 
-/** Each social is a party member: real platform name, app icon and a standing. */
-const ROSTER: Record<SocialId, { label: string; icon: IconType; level: number }> = {
-  github:    { label: 'GITHUB',    icon: SiGithub,    level: 99 },
-  tiktok:    { label: 'TIKTOK',    icon: SiTiktok,    level: 42 },
-  instagram: { label: 'INSTAGRAM', icon: SiInstagram, level: 37 },
+type Turn = Pick<ChatMessage, 'role' | 'content'>
+
+async function send(endpoint: 'contact' | 'chat', body: object) {
+  try {
+    const response = await fetch('/api/' + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    const data: Partial<ChatResponse> = await response.json()
+    if (response.status === 429) return { error: 'Too many requests. Please try again later.' }
+    if (response.ok && data.success) return { success: true as const, reply: data.reply }
+    if (response.status === 400 && data.message) return { error: data.message }
+  } catch {
+    // The form preserves its draft when the connection fails.
+  }
+  return { error: endpoint === 'chat' ? 'Changli AI is unavailable. Try again later.' : 'Delivery could not be confirmed.' }
 }
 
-export default function Contact() {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.08 })
-  const [form, setForm] = useState<ContactMessage>({ name: '', email: '', message: '' })
-  const [status, setStatus] = useState<FormStatus>('idle')
-  const [errorMsg, setErrorMsg] = useState('')
-  const prompt = useTypewriter(PROMPTS, 45, 22, 2400)
+function ChatIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="currentColor">
+      <path d="M4 2h14v2h2v11h-2v2H9v2H7v2H5v-4H4v-2H2V4h2Z" />
+      <path d="M7 7h2v5H7zm6 0h2v5h-2z" fill="white" />
+    </svg>
+  )
+}
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
+// Both the introduction and the contact section open this page's shared conversation.
+export function AskAdit({ className = '' }: { className?: string }) {
+  return (
+    <button
+      type="button" className={'btn btn-light ask-adit ' + className} aria-haspopup="dialog" aria-controls={chatId}
+      onClick={({ currentTarget }) => {
+        const chat = document.getElementById(chatId) as HTMLDialogElement
+        chat.dataset.section = currentTarget.closest('section')?.id ?? ''
+        chat.showModal()
+        chat.querySelector('input')?.focus({ preventScroll: true })
+      }}
+    >
+      <ChatIcon /> Ask Changli AI
+    </button>
+  )
+}
+
+function Conversation() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const log = useRef<HTMLDivElement>(null)
+  const field = useRef<HTMLInputElement>(null)
+  const [turns, setTurns] = useState<Turn[]>([])
+  const [question, setQuestion] = useState('')
+  const [pending, setPending] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [turns, pending, error])
+
+  async function ask(text: string) {
+    const content = text.trim()
+    if (!content || pending) return
+    const messages: Turn[] = [...turns.slice(-19), { role: 'user', content }]
+    setError('')
+    setPending(content)
+    setQuestion('')
+    field.current?.focus()
+    const result = await send('chat', { messages, currentSection: dialog.current?.dataset.section })
+    if (result.reply) {
+      setTurns([...messages.slice(-19), { role: 'assistant', content: result.reply }])
+    } else {
+      setError(result.error || 'No answer received. Please try again.')
+      setQuestion(content)
+    }
+    setPending('')
   }
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setStatus('sending')
-    setErrorMsg('')
-    try {
-      await contactAPI.send(form)
-      setStatus('sent')
-      setForm({ name: '', email: '', message: '' })
-    } catch (err) {
-      const msg = (err as { response?: { data?: { message?: string } } }).response?.data?.message || 'Failed to send. Please try again.'
-      setErrorMsg(msg)
-      setStatus('error')
-    }
+  function reset() {
+    setTurns([])
+    setQuestion('')
+    setError('')
+    field.current?.focus()
   }
 
   return (
-    <section id="contact" className="relative py-28 overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-pixel-blue/30 to-transparent" />
-      <div className="absolute inset-0 grid-faint opacity-40 pointer-events-none" />
-
-      <div ref={ref} className="max-w-6xl mx-auto px-6">
-        <ZoneHeader
-          variant="banner"
-          index="09"
-          tag="NPC DIALOGUE"
-          title="Start a"
-          accent="New Quest"
-          icon="mail"
-          subtitle="Have a project in mind? Team up and build something."
-        />
-
-        <div className="grid md:grid-cols-2 gap-10">
-          {/* Left: party roster */}
-          <motion.div variants={stagger(0.09)} initial="hidden" animate={inView ? 'show' : 'hidden'} className="space-y-4">
-            {/* NPC dialogue window */}
-            <div className="relative">
-              {/* name plate straddling the top border — sibling of the clipped box so scan's clipPath can't cut it */}
-              <motion.span variants={assemble} className="absolute -top-2.5 left-4 z-10 px-2 py-0.5 bg-bg-primary border border-pixel-yellow/30 font-pixel text-pixel-yellow text-[8px] tracking-widest">
-                ADIT · LV.99
-              </motion.span>
-              <motion.div variants={scan}>
-                <div
-                  className="relative border border-pixel-yellow/25 bg-bg-card/25 p-4 pt-5"
-                  style={{ clipPath: 'polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px)' }}
-                >
-                  <div className="flex items-start gap-3">
-                  {/* portrait slot */}
-                  <div className="relative w-12 h-12 border border-pixel-blue/40 bg-bg-primary/60 flex items-center justify-center shrink-0">
-                    <span className="font-pixel text-pixel-blue text-[10px]">RA</span>
-                    <span className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-green-400 border border-bg-primary" />
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="font-pixel text-pixel-cyan/60 text-[7px] mb-1.5 tracking-widest">GUILDMASTER</p>
-                    <p className="font-mono text-pixel-gray/80 text-sm leading-relaxed min-h-[2.5rem]">
-                      {prompt}
-                      <span className="inline-block w-0.5 h-4 bg-pixel-yellow/70 ml-0.5 align-middle animate-blink" />
-                    </p>
-                  </div>
-                </div>
-
-                  <div className="absolute bottom-2 right-3 flex items-center gap-1.5">
-                    <span className="font-pixel text-[7px] text-pixel-yellow/30 tracking-widest">CONTINUE</span>
-                    <PixelIcon name="chevronDown" size={9} className="text-pixel-yellow/40 animate-bounce" />
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Party header */}
-            <motion.div variants={assemble} className="flex items-center gap-2 px-1 pt-1">
-              <PixelIcon name="flag" size={12} className="text-pixel-cyan/60" />
-              <span className="font-pixel text-[8px] text-pixel-gray/40 tracking-widest">PARTY ROSTER</span>
-              <span className="ml-auto font-mono text-[10px] text-pixel-gray/30">{SOCIALS.length} / 3 ACTIVE</span>
-            </motion.div>
-
-            {/* Roster cards */}
-            {SOCIALS.map(s => {
-              const r = ROSTER[s.id]
-              return (
-                <motion.a
-                  key={s.id}
-                  variants={assemble}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-4 p-3.5 border border-pixel-blue/20 bg-bg-card/20 hover:border-pixel-cyan/50 hover:bg-bg-hover/30 transition-colors"
-                  style={{ clipPath: 'polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%)' }}
-                >
-                  <span className="w-10 h-10 flex items-center justify-center border border-pixel-blue/30 text-pixel-cyan/80 shrink-0 group-hover:border-pixel-cyan/60 transition-colors">
-                    <r.icon size={17} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-pixel text-[8px] text-pixel-gray/40 mb-1 tracking-widest">{r.label}</p>
-                    <p className="font-mono text-pixel-white/80 text-sm group-hover:text-pixel-white transition-colors truncate">
-                      {s.value}
-                    </p>
-                  </div>
-                  <div className="ml-auto text-right shrink-0">
-                    <p className="flex items-center justify-end gap-1 font-mono text-[9px] text-green-400/70">
-                      <span className="w-1.5 h-1.5 bg-green-400 animate-pulse" />ONLINE
-                    </p>
-                  </div>
-                  <span className="font-mono text-pixel-cyan text-xs opacity-0 group-hover:opacity-100 transition-opacity shrink-0">▶</span>
-                </motion.a>
-              )
-            })}
-
-            {/* Email — the direct channel */}
-            <motion.a
-              variants={assemble}
-              href={`mailto:${SITE.email}`}
-              className="group flex items-center gap-4 p-3.5 border border-pixel-cyan/30 bg-pixel-cyan/5 hover:border-pixel-cyan/60 transition-colors"
-              style={{ clipPath: 'polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%)' }}
-            >
-              <span className="w-10 h-10 flex items-center justify-center border border-pixel-cyan/40 text-pixel-cyan shrink-0">
-                <SiGmail size={16} />
-              </span>
-              <div className="min-w-0">
-                <p className="font-pixel text-[8px] text-pixel-cyan/60 mb-1 tracking-widest">DIRECT · PRIORITY</p>
-                <p className="font-mono text-pixel-white text-sm truncate">{SITE.email}</p>
-              </div>
-              <span className="font-mono text-pixel-cyan text-xs opacity-0 group-hover:opacity-100 transition-opacity ml-auto shrink-0">▶</span>
-            </motion.a>
-          </motion.div>
-
-          {/* Right: quest contract */}
-          <motion.form
-            variants={stagger(0.08)}
-            initial="hidden"
-            animate={inView ? 'show' : 'hidden'}
-            onSubmit={handleSubmit}
-            className="relative p-6 border border-pixel-blue/15 bg-bg-card/20 space-y-4 self-start"
-            style={{ clipPath: 'polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))' }}
-          >
-            <motion.div variants={assemble} className="flex items-center gap-2 mb-2 pb-4 border-b border-pixel-blue/10">
-              <PixelIcon name="scroll" size={13} className="text-pixel-blue" />
-              <span className="font-pixel text-pixel-blue text-[9px] tracking-widest">QUEST BRIEF</span>
-              <span className="ml-auto font-mono text-[10px] text-pixel-gray/30">CONTACT</span>
-            </motion.div>
-
-            {/* Objective + reward readout */}
-            <motion.div variants={assemble} className="space-y-1.5 font-mono text-[11px] leading-relaxed text-pixel-gray/50">
-              <p>
-                <span className="text-pixel-cyan/70">OBJECTIVE</span>
-                <span className="text-pixel-gray/30"> - </span>
-                Register with the guild so I can reply.
-              </p>
-              <p>
-                <span className="text-pixel-yellow/70">REWARD</span>
-                <span className="text-pixel-gray/30"> - </span>
-                1 reply, delivered by raven.
-              </p>
-            </motion.div>
-
-            {[
-              { name: 'name',  label: 'Your Name',     placeholder: 'Traveler',         type: 'text'  },
-              { name: 'email', label: 'Email Address', placeholder: 'traveler@guild.com', type: 'email' },
-            ].map(({ name, label, placeholder, type }) => (
-              <motion.div key={name} variants={assemble}>
-                <label className="block font-mono text-pixel-gray/50 text-xs mb-1.5">
-                  <span className="text-pixel-blue mr-1">›</span>{label}
-                </label>
-                <input
-                  type={type}
-                  name={name}
-                  value={form[name as keyof ContactMessage]}
-                  onChange={handleChange}
-                  placeholder={placeholder}
-                  required
-                  className="w-full px-4 py-3 bg-bg-primary/60 border border-pixel-blue/20 font-mono text-sm text-pixel-white placeholder-pixel-gray/30 focus:outline-none focus:border-pixel-cyan/60 focus:bg-bg-primary transition-colors"
-                />
-              </motion.div>
-            ))}
-
-            <motion.div variants={assemble}>
-              <label className="block font-mono text-pixel-gray/50 text-xs mb-1.5">
-                <span className="text-pixel-blue mr-1">›</span>Message
-              </label>
-              <textarea
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                placeholder="Describe your quest..."
-                required
-                rows={4}
-                className="w-full px-4 py-3 bg-bg-primary/60 border border-pixel-blue/20 font-mono text-sm text-pixel-white placeholder-pixel-gray/30 focus:outline-none focus:border-pixel-cyan/60 focus:bg-bg-primary transition-colors resize-none"
-              />
-            </motion.div>
-
-            <motion.div variants={assemble}>
-              <PixelButton
-                type="submit"
-                variant="primary"
-                icon="mail"
-                cursor
-                disabled={status === 'sending' || status === 'sent'}
-                className="w-full justify-center"
-              >
-                {status === 'sending' ? 'SENDING…' : status === 'sent' ? 'QUEST ACCEPTED' : 'SEND MESSAGE'}
-              </PixelButton>
-
-
-              {status === 'sent' && (
-                <motion.p
-                  initial={{ opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center justify-center gap-1.5 font-mono text-green-400 text-xs mt-3"
-                >
-                  <PixelIcon name="check" size={12} />
-                  Quest accepted! I'll respond soon.
-                </motion.p>
-              )}
-
-              {status === 'error' && (
-                <motion.p
-                  initial={{ opacity: 0, y: 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center justify-center gap-1.5 font-mono text-red-400 text-xs mt-3"
-                >
-                  <PixelIcon name="close" size={12} />
-                  {errorMsg}
-                </motion.p>
-              )}
-            </motion.div>
-          </motion.form>
+    <dialog ref={dialog} id={chatId} className="conversation" aria-labelledby="chat-title"
+      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
+      <div className="conversation-panel">
+        <div className="conversation-heading">
+          <ChatIcon />
+          <strong id="chat-title">Changli AI</strong>
+          <button type="button" onClick={reset} disabled={!!pending} aria-label="Clear conversation" title="Clear conversation">
+            <RotateCcw size={18} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => dialog.current?.close()} aria-label="Close chat">
+            <X size={22} aria-hidden="true" />
+          </button>
         </div>
+        <div className="chat-log" ref={log} role="log" aria-label="Conversation" tabIndex={0}>
+          <p className="chat-answer">Hi, I’m Changli, Adit’s AI assistant. What would you like to know about his work?</p>
+          {turns.map(({ role, content }, i) => role === 'user' ? (
+            <p className="chat-question" key={i}>{content}</p>
+          ) : (
+            <div className="chat-answer" key={i}>
+              <Suspense fallback={content}>
+                <Markdown skipHtml disallowedElements={['img']} components={{
+                  a: ({ href, children }) => href ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <span>{children}</span>,
+                }}>{content}</Markdown>
+              </Suspense>
+            </div>
+          ))}
+          {pending && <>
+            <p className="chat-question">{pending}</p>
+            <p className="chat-answer chat-wait">
+              Changli is typing
+              <span className="typing-dots" aria-hidden="true"><span /><span /><span /></span>
+            </p>
+          </>}
+          {error && <p className="delivery-error">{error} You can also <a href={'mailto:' + SITE.email}>email Adit</a>.</p>}
+          {!turns.length && !pending && !error && suggestions.map(q => (
+            <button className="chat-prompt" key={q} type="button" onClick={() => ask(q)}>{q}</button>
+          ))}
+        </div>
+        <form className="chat-form" onSubmit={e => { e.preventDefault(); void ask(question) }}>
+          <input ref={field} value={question} onChange={e => setQuestion(e.target.value)} readOnly={!!pending}
+            maxLength={500} aria-label="Your question" placeholder="Ask about Adit…" required />
+          <button type="submit" aria-label="Send question" disabled={!!pending || !question.trim()}>
+            <ArrowUp size={20} aria-hidden="true" />
+          </button>
+        </form>
       </div>
+    </dialog>
+  )
+}
+
+function MessageForm() {
+  const [sending, setSending] = useState(false)
+  const [status, setStatus] = useState('')
+  const [draftUrl, setDraftUrl] = useState('')
+
+  function clearFeedback() {
+    setStatus('')
+    setDraftUrl('')
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (sending) return
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const value = (key: string) => String(fields.get(key) ?? '').trim()
+    const [name, email, message] = ['name', 'email', 'message'].map(value)
+    if (!name || !message) {
+      setStatus('Please enter your name and a message.')
+      return
+    }
+    clearFeedback()
+    setSending(true)
+    const result = await send('contact', { name, email, message })
+    if (result.success) {
+      form.reset()
+      setStatus('Message sent. Thanks for getting in touch!')
+    } else {
+      const body = [message, '', name, email].join('\n')
+      setDraftUrl('mailto:' + SITE.email + '?subject=Portfolio%20inquiry&body=' + encodeURIComponent(body))
+      setStatus(result.error)
+    }
+    setSending(false)
+  }
+
+  return (
+    <form className="message-form" onSubmit={submit} onInput={clearFeedback} data-reveal="" aria-label="Contact Adit">
+      <label>Your name<input name="name" autoComplete="name" required readOnly={sending} /></label>
+      <label>Email address<input type="email" name="email" pattern=".+@.+[.].+" title="Enter an address like you@example.com" autoComplete="email" required readOnly={sending} /></label>
+      <label className="message-body">Message<textarea name="message" rows={4} maxLength={2000} required readOnly={sending} /></label>
+      <div className="message-controls">
+        <button className="btn" type="submit" disabled={sending}>
+          {sending ? 'Sending…' : 'Send message'} <Send aria-hidden="true" size={17} />
+        </button>
+        <p role="status" className={draftUrl ? 'delivery-error' : ''}>
+          {status}{draftUrl && <> <a href={draftUrl}>Open this draft in your email app.</a></>}
+        </p>
+      </div>
+    </form>
+  )
+}
+
+export default function Contact() {
+  return (
+    <section id="contact" data-section="contact" className="contact-section" aria-labelledby="contact-title">
+      <div className="wrap contact-layout">
+        <div className="contact-details" data-reveal="">
+          <h2 id="contact-title">Let’s talk.</h2>
+          <p>I’m open to freelance work and collaborations on games and websites.</p>
+          <a className="contact-email" href={'mailto:' + SITE.email}>{SITE.email}</a>
+          <div className="contact-socials">
+            {SOCIALS.map(({ label, href }) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+                {label} <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+          <AskAdit />
+        </div>
+        <MessageForm />
+      </div>
+      <Conversation />
     </section>
   )
 }

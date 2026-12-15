@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import Cropper from 'react-easy-crop'
-import type { Area, Point } from 'react-easy-crop'
+import type { Area, Point, Size } from 'react-easy-crop'
 import { X, Check, RotateCw, ZoomIn } from 'lucide-react'
 import { btn } from '../ui'
 
@@ -9,7 +9,7 @@ interface ImageCropperProps {
   image: string
   onComplete: (blob: Blob) => void
   onCancel: () => void
-  aspectRatio?: number
+  aspectRatio?: number | 'original'
 }
 
 const sliderStyle: React.CSSProperties = {
@@ -23,6 +23,13 @@ export default function ImageCropper({ image, onComplete, onCancel, aspectRatio 
   const [zoom, setZoom] = useState(1)
   const [rotation, setRotation] = useState(0)
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null)
+  const [mediaSize, setMediaSize] = useState({ width: 1, height: 1, naturalWidth: 1, naturalHeight: 1 })
+  const [cropSize, setCropSize] = useState<Size | null>(null)
+  const rotatedSize = rotateSize(mediaSize.naturalWidth, mediaSize.naturalHeight, rotation)
+  const renderedSize = rotateSize(mediaSize.width, mediaSize.height, rotation)
+  const fitZoom = aspectRatio === 'original' && cropSize
+    ? Math.min(cropSize.width / renderedSize.width, cropSize.height / renderedSize.height)
+    : 1
 
   const onCropComplete = useCallback((_: Area, pixels: Area) => setCroppedAreaPixels(pixels), [])
 
@@ -65,13 +72,17 @@ export default function ImageCropper({ image, onComplete, onCancel, aspectRatio 
         <Cropper
           image={image}
           crop={crop}
-          zoom={zoom}
+          zoom={zoom * fitZoom}
+          minZoom={fitZoom}
+          maxZoom={3 * fitZoom}
           rotation={rotation}
-          aspect={aspectRatio}
+          aspect={aspectRatio === 'original' ? rotatedSize.width / rotatedSize.height : aspectRatio}
           onCropChange={setCrop}
-          onZoomChange={setZoom}
+          onZoomChange={value => setZoom(value / fitZoom)}
           onRotationChange={setRotation}
           onCropComplete={onCropComplete}
+          setMediaSize={setMediaSize}
+          onCropSizeChange={setCropSize}
           style={{
             containerStyle: { background: 'var(--a-bg)' },
             cropAreaStyle: { border: '2px solid var(--a-accent)', boxShadow: '0 0 0 9999px rgba(5,7,10,0.72)' },

@@ -11,6 +11,12 @@ node_modules
 dist
 dist-ssr
 *.local
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
 
 # Editor directories and files
 .vscode/*

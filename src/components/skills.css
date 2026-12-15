@@ -1,0 +1,17 @@
+.skills { padding-block: var(--space) 0; }
+.skills h2 { margin-bottom: 2.5rem; }
+.skill-row { display: grid; grid-template-columns: 30% 1fr; align-items: baseline; border-top: 1px solid var(--line); padding: 1.9rem 0; gap: 1.5rem; }
+.skill-row h3 { font-size: clamp(1.25rem, 1.6vw, 1.6rem); }
+.skill-row ul { display: flex; flex-wrap: wrap; gap: 1.2rem 1.65rem; }
+.skill-row li { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1rem; }
+.skill-row li svg { color: var(--blue); transition: transform .35s var(--ease); }
+.skill-row li:hover svg { transform: translateY(-4px) rotate(-7deg); }
+.activity { border-bottom: 1px solid var(--line); }
+.activity > a, .activity li, .activity p { color: var(--muted); overflow-wrap: anywhere; }
+.activity p { margin-bottom: .7rem; }
+.activity a:hover { color: var(--blue); }
+@media (max-width: 740px) {
+  .skill-row { grid-template-columns: 1fr; gap: 1.25rem; }
+  .skill-row ul { gap: 1rem 1.4rem; }
+  .skill-row li { font-size: .9rem; }
+}

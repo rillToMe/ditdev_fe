@@ -1,0 +1,50 @@
+.projects { padding-block: clamp(3rem,6vw,6rem) var(--space); }
+.project-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: clamp(2rem, 3.7vw, 3.8rem); gap: 1rem; }
+.layouts { display: flex; border-radius: 3rem; padding: 4px; background: var(--mist); }
+.layouts button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background .25s, color .25s; }
+.layouts button:hover { color: var(--blue); }
+.layouts [aria-pressed=true], .layouts [aria-pressed=true]:hover { background: var(--ink); color: white; }
+.project-grid { display: grid; gap: clamp(2.75rem, 5vw, 4.6rem) clamp(1.45rem, 2.6vw, 2.6rem); grid-template-columns: repeat(6,1fr); }
+.project-grid > li { min-width: 0; }
+@media (min-width: 981px) {
+  .project-grid > li { grid-column: span 2; }
+  .project-grid > li:nth-child(-n+2),
+  .project-grid > li:nth-last-child(2):nth-child(3n),
+  .project-grid > li:last-child:nth-child(3n+1) { grid-column: span 3; }
+}
+.project-link { display: grid; align-items: start; grid-template-columns: 1fr auto; gap: 1.45rem .7rem; border-radius: 18px; }
+.cover { background-color: var(--mist); aspect-ratio: 1.6; width: 100%; overflow: hidden; border-radius: 1.3rem; }
+.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .65s var(--ease); }
+.project-grid .cover { grid-column: 1/-1; }
+.project-info { grid-column: 1/-1; grid-row: 2; min-width: 0; overflow-wrap: anywhere; }
+.project-info h3 { font-size: clamp(1.5rem,2.2vw,2.1rem); padding-right: 3.2rem; transition: color .3s; }
+.project-info p { color: var(--muted); margin-block: .7rem; max-width: 54ch; }
+.project-tags { font-size: .86rem; font-weight: 750; color: var(--blue); white-space: pre-wrap; }
+.launch { grid-column: 2; grid-row: 2; width: 43px; height: 43px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--mist); color: var(--ink); transition: color .3s, transform .4s var(--ease), background .3s; }
+.project-link:is(:hover,:focus-visible) .launch { transform: rotate(10deg); color: white; background: var(--blue); }
+.project-link:is(:hover,:focus-visible) .cover img { transform: scale(1.055); }
+.project-link:is(:hover,:focus-visible) h3 { color: var(--blue); }
+.project-list li { border-top: 1px solid var(--line); }
+.project-list li:last-child { border-bottom: 1px solid var(--line); }
+.project-list .project-link { grid-template-columns: min(17%, 165px) 1fr 44px; align-items: center; gap: 2rem; padding-block: 1.45rem; animation: enter .4s var(--ease) both; }
+.project-list .project-info { grid-area: 1/2; }
+.project-list h3 { padding: 0; font-size: clamp(1.3rem, 1.85vw, 1.75rem); margin-bottom: .2rem; }
+.project-list .project-info p { display: none; }
+.project-list .launch { grid-area: 1/3; }
+.project-grid .project-link { animation: appear .45s both; }
+@media (max-width: 980px) {
+  .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 670px) {
+  .project-grid { grid-template-columns: 1fr; }
+  .project-link { row-gap: 1.2rem; }
+  .project-list .project-link { gap: 1rem; grid-template-columns: 24% 1fr auto; }
+  .project-list .project-tags { font-size: .78rem; }
+  .project-list .cover { border-radius: .6rem; aspect-ratio: 1; }
+  .project-list .launch { width: 24px; background: transparent; }
+  .project-list .project-link:is(:hover,:focus-visible) .launch { color: var(--blue); background: transparent; }
+  .layouts button { width: 40px; height: 40px; }
+  .project-head h2 { font-size: clamp(2.15rem, 7.1vw, 2.6rem); }
+}
+

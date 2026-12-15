@@ -1,12 +1,13 @@
+'use client'
+
 import { useState, useEffect } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import api from './services/api'
 import { getStoredTheme, applyTheme, clearTheme } from './theme'
 import type { Theme } from './theme'
 import type { Admin } from '../types/api'
-import './admin.css'
 
 function LoadingScreen() {
   return (
@@ -22,11 +23,14 @@ function LoadingScreen() {
 function AdminApp() {
   const [admin, setAdmin] = useState<Admin | null>(null)
   const [loading, setLoading] = useState(true)
-  const [theme, setTheme] = useState<Theme>(getStoredTheme)
+  const [theme, setTheme] = useState<Theme | null>(null)
+
+  useEffect(() => { setTheme(getStoredTheme()) }, [])
 
   // Theme class lives on <html> so modals (teleported to <body>) inherit it.
   // Remove it on unmount so leaving /admin never affects the portfolio.
   useEffect(() => {
+    if (theme === null) return
     applyTheme(theme)
     return () => clearTheme()
   }, [theme])
@@ -54,7 +58,7 @@ function AdminApp() {
 
   const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'))
 
-  if (loading) return <LoadingScreen />
+  if (loading || theme === null) return <LoadingScreen />
 
   return (
     <div className="admin-root">
@@ -68,5 +72,5 @@ function AdminApp() {
 }
 
 export default function App() {
-  return <AdminApp />
+  return <MotionConfig reducedMotion="user"><AdminApp /></MotionConfig>
 }

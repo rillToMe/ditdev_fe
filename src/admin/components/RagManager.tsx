@@ -116,7 +116,7 @@ export default function RagManager() {
           {/* Summary row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Metric label="Status" value={health.status ?? '—'} color={degraded ? 'var(--a-amber)' : 'var(--a-green)'} />
-            <Metric label="Chunks" value={health.chunks ?? 0} color="var(--a-accent)" />
+            <Metric label="Chunks" value={health.chunks ?? 0} color="var(--a-accent-ink)" />
             <Metric label="Database" value={health.db_ok ? 'Connected' : 'Down'} color={health.db_ok ? 'var(--a-green)' : 'var(--a-red)'} />
             <Metric label="Cached" value={`${health.cache?.size ?? 0}/${health.cache?.maxsize ?? 0}`} color="var(--a-text-dim)" />
           </div>
@@ -195,7 +195,7 @@ export default function RagManager() {
                   This drops all {health.chunks ?? 0} chunks, then re-embeds them through
                   Cloudflare Workers AI.
                 </p>
-                <div className="admin-alert" style={{ background: 'rgba(251,191,36,0.1)', borderColor: 'rgba(251,191,36,0.28)', color: '#fcd34d' }}>
+                <div className="admin-alert" style={{ background: 'rgba(251,191,36,0.1)', borderColor: 'rgba(251,191,36,0.28)', color: 'var(--a-amber)' }}>
                   <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
                   <span>
                     If embedding fails midway the index is left empty, and the chatbot answers

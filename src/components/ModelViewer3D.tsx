@@ -24,12 +24,18 @@ export default function ModelViewer3D({ url, height = 420 }: ModelViewer3DProps)
     const h = container.clientHeight
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0x0a0a12)
+    scene.background = new THREE.Color(0x0c1e3f)
 
     const camera = new THREE.PerspectiveCamera(50, width / h, 0.01, 1000)
     camera.position.set(0, 1, 3)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true })
+    } catch {
+      setError('This browser cannot display the 3D preview.')
+      return
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(width, h)
     renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -43,15 +49,9 @@ export default function ModelViewer3D({ url, height = 420 }: ModelViewer3DProps)
     backLight.position.set(-3, 2, -4)
     scene.add(backLight)
 
-    const grid = new THREE.GridHelper(10, 20, 0x22d3ee, 0x1e293b)
-    grid.position.y = -0.001
-    scene.add(grid)
-
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.enableDamping = true
-    controls.dampingFactor = 0.08
-    controls.autoRotate = true
-    controls.autoRotateSpeed = 1.2
+    const draw = () => renderer.render(scene, camera)
+    controls.addEventListener('change', draw)
 
     const ext = url.split('?')[0].split('.').pop()?.toLowerCase() ?? ''
 
@@ -72,13 +72,14 @@ export default function ModelViewer3D({ url, height = 420 }: ModelViewer3DProps)
     const onProgress = (e: ProgressEvent) => {
       if (e.total > 0) setProgress(Math.round((e.loaded / e.total) * 100))
     }
-    const onError = () => setError('FAILED TO LOAD 3D MODEL')
+    const onError = () => setError('Couldn’t load this 3D model.')
 
     let cancelled = false
     const addObject = (object: THREE.Object3D) => {
       if (cancelled) return
       scene.add(object)
       fitToView(object)
+      draw()
       setProgress(null)
     }
 
@@ -93,14 +94,14 @@ export default function ModelViewer3D({ url, height = 420 }: ModelViewer3DProps)
         url,
         (geometry) => {
           geometry.computeVertexNormals()
-          const material = new THREE.MeshStandardMaterial({ color: 0x22d3ee, metalness: 0.3, roughness: 0.5 })
+          const material = new THREE.MeshStandardMaterial({ color: 0x67c7ff, metalness: 0.3, roughness: 0.5 })
           addObject(new THREE.Mesh(geometry, material))
         },
         onProgress,
         onError,
       )
     } else {
-      setError('UNSUPPORTED MODEL FORMAT')
+      setError('Unsupported 3D format.')
     }
 
     const onResize = () => {
@@ -109,21 +110,16 @@ export default function ModelViewer3D({ url, height = 420 }: ModelViewer3DProps)
       camera.aspect = w / hh
       camera.updateProjectionMatrix()
       renderer.setSize(w, hh)
+      draw()
     }
     const resizeObserver = new ResizeObserver(onResize)
     resizeObserver.observe(container)
 
-    let raf = 0
-    const animate = () => {
-      raf = requestAnimationFrame(animate)
-      controls.update()
-      renderer.render(scene, camera)
-    }
-    animate()
+    draw()
 
     return () => {
       cancelled = true
-      cancelAnimationFrame(raf)
+      controls.removeEventListener('change', draw)
       resizeObserver.disconnect()
       controls.dispose()
       renderer.dispose()
@@ -146,10 +142,10 @@ export default function ModelViewer3D({ url, height = 420 }: ModelViewer3DProps)
         className="model-viewer-canvas"
       />
       {progress !== null && (
-        <div className="model-viewer-overlay">LOADING MODEL {progress}%</div>
+        <div className="model-viewer-overlay">Loading model {progress}%</div>
       )}
-      {error && <div className="model-viewer-overlay model-viewer-error">{error}</div>}
-      <div className="model-viewer-hint">DRAG TO ROTATE · SCROLL TO ZOOM</div>
+      {error && <div role="status" className="model-viewer-overlay">{error}</div>}
+      <div className="model-viewer-hint">Drag to rotate and scroll to zoom.</div>
     </div>
   )
 }

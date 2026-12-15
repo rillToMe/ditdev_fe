@@ -19,7 +19,7 @@ export default function TimelineManager({ category, entries, error, onUpdate }: 
   const [actionError, setActionError] = useState<string | null>(null)
   const [retrying, setRetrying] = useState(false)
   const isWork = category === 'work'
-  const title = isWork ? 'Work Experience' : 'Journey'
+  const title = isWork ? 'Work Experience' : 'Education'
   const Icon = isWork ? BriefcaseBusiness : BookOpen
 
   const closeModal = () => { setShowModal(false); setEditingEntry(null) }
@@ -72,7 +72,7 @@ export default function TimelineManager({ category, entries, error, onUpdate }: 
         <div className="admin-empty">
           <Icon className="admin-empty-icon" size={40} />
           <div className="admin-empty-title">No {isWork ? 'work experience' : 'education entries'} yet</div>
-          <div className="admin-empty-text">Add your first entry to {isWork ? 'Career Quest' : 'Journey Map'}.</div>
+          <div className="admin-empty-text">Add your first entry to {title}.</div>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
