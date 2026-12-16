@@ -1,3 +1,12 @@
+export interface Profile {
+  location: string
+  email: string
+  github: string
+  tiktok: string
+  instagram: string
+  available: boolean
+}
+
 export interface ApiResponse<T = unknown> {
   success: boolean
   data?: T
@@ -138,16 +147,6 @@ export interface ChatResponse {
   reply: string
   message?: string
   usage?: unknown
-}
-
-// XP bar
-export interface XpResponse {
-  success: boolean
-  total_xp: number
-  base_xp?: number
-  bonus_xp?: number
-  rate_limited?: boolean
-  gain?: number
 }
 
 // Upload 

@@ -18,11 +18,15 @@ const project = {
   created_at: '2026-01-01T00:00:00Z', updated_at: '2026-02-01T00:00:00Z',
 }
 const fixtures = {
+  '/api/profile': {
+    location: 'Bandung, Indonesia', email: 'hello@example.com', available: false,
+    github: 'test-dev', tiktok: 'studio.test', instagram: 'studio_test',
+  },
   '/api/projects': [project],
   '/api/projects/41': project,
   '/api/certificates': [{
-    id: 12, title: 'Test Certificate', provider: 'Test Academy', issue_date: '2024-10-13',
-    thumbnail: null, credential_url: null, pdf_file: '/archive/python-fundamental.pdf',
+    id: 12, title: 'Test Certificate', provider: 'Test Academy', issue_date: 'October 2024',
+    thumbnail: 'https://cdn.example.com/test.webp', credential_url: null, pdf_file: 'https://cdn.example.com/test.pdf',
     created_at: '2024-10-13T00:00:00Z',
   }],
   '/api/journey': [],
@@ -42,7 +46,6 @@ const backend = createServer(async (req, res) => {
   if (pathname === '/api/contact') return res.end('{"success":true}')
   if (pathname === '/api/chat') return res.end('{"success":true,"reply":"Local reply"}')
   if (pathname === '/api/github/activity') return res.end('{"events":[],"user":{},"repos":[]}')
-  if (pathname === '/api/xp') return res.end('{"success":true,"total_xp":122}')
   if (pathname === '/uploads/test.svg') {
     res.setHeader('Content-Type', 'image/svg+xml')
     return res.end('<svg xmlns="http://www.w3.org/2000/svg"/>')
@@ -133,18 +136,16 @@ async function page(path) {
 }
 
 // Exercise the failure path before any successful API responses can be cached.
-test('the archive, journey and local certificate remain usable during an outage', async () => {
+test('an outage keeps the archive and journey but marks certificates unavailable', async () => {
   offline = true
   try {
     const html = await page('/')
     assert.match(html, /href="\/projects\/museum-pdri"/)
     assert.match(html, /PT Punca Media Digitala/)
-    assert.match(html, /Python Fundamental/)
+    assert.match(html, /Certificates are temporarily unavailable/)
+    assert.doesNotMatch(html, /Available for work/)
+    assert.doesNotMatch(html, /Python Fundamental/)
     assert.match(await page('/projects/museum-pdri'), /Museum PDRI/)
-    const pdf = await request('/archive/python-fundamental.pdf')
-    assert.equal(pdf.status, 200)
-    assert.match(pdf.headers.get('content-type'), /application\/pdf/)
-    assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-')
   } finally {
     offline = false
   }
@@ -153,8 +154,18 @@ test('the archive, journey and local certificate remain usable during an outage'
 test('the home page renders backend content and crawlable links before hydration', async () => {
   const html = await page('/')
   assert.match(html, /Test Project/)
+  assert.match(html, /Bandung, Indonesia/)
+  assert.match(html, /Not available for work/)
+  assert.doesNotMatch(html, /open to freelance work/)
+  assert.match(html, /href="mailto:hello@example\.com"/)
+  assert.match(html, /href="https:\/\/github\.com\/test-dev"/)
+  assert.match(html, /href="https:\/\/www\.tiktok\.com\/@studio\.test"/)
+  assert.match(html, /href="https:\/\/www\.instagram\.com\/studio_test\/"/)
   assert.match(html, /href="\/projects\/test-project"/)
   assert.match(html, /Test Certificate/)
+  assert.match(html, /October 2024/)
+  assert.match(html, /src="https:\/\/cdn\.example\.com\/test\.webp"/)
+  assert.match(html, /href="https:\/\/cdn\.example\.com\/test\.pdf"/)
   assert.match(html, /href="\/cv\.pdf"/)
 })
 

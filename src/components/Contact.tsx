@@ -1,9 +1,10 @@
 'use client'
 
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowUp, ArrowUpRight, RotateCcw, Send, X } from 'lucide-react'
-import { SITE, SOCIALS } from '../data/site'
+import { ArrowUp, ArrowUpRight, Check, RotateCcw, Send, X } from 'lucide-react'
+import type { PublicProfile } from '../data/site'
 import type { ChatMessage, ChatResponse } from '../types/api'
+import { readChatStream } from '../lib/chat-stream'
 import './contact.css'
 
 const Markdown = lazy(() => import('react-markdown'))
@@ -12,13 +13,16 @@ const suggestions = ['What games has Adit built?', 'What tools does Adit use?', 
 
 type Turn = Pick<ChatMessage, 'role' | 'content'>
 
-async function send(endpoint: 'contact' | 'chat', body: object) {
+async function send(endpoint: 'contact' | 'chat', body: object, update?: (text: string) => void) {
   try {
     const response = await fetch('/api/' + endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
+    if (update && response.ok && response.body && response.headers.get('content-type')?.startsWith('application/x-ndjson')) {
+      return { success: true as const, reply: await readChatStream(response.body, update) }
+    }
     const data: Partial<ChatResponse> = await response.json()
     if (response.status === 429) return { error: 'Too many requests. Please try again later.' }
     if (response.ok && data.success) return { success: true as const, reply: data.reply }
@@ -55,18 +59,19 @@ export function AskAdit({ className = '' }: { className?: string }) {
   )
 }
 
-function Conversation() {
+function Conversation({ email }: { email: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const [turns, setTurns] = useState<Turn[]>([])
   const [question, setQuestion] = useState('')
   const [pending, setPending] = useState('')
+  const [partial, setPartial] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [turns, pending, error])
+  }, [turns, pending, partial, error])
 
   async function ask(text: string) {
     const content = text.trim()
@@ -76,7 +81,8 @@ function Conversation() {
     setPending(content)
     setQuestion('')
     field.current?.focus()
-    const result = await send('chat', { messages, currentSection: dialog.current?.dataset.section })
+    const result = await send('chat', { messages, currentSection: dialog.current?.dataset.section, stream: true }, setPartial)
+    setPartial('')
     if (result.reply) {
       setTurns([...messages.slice(-19), { role: 'assistant', content: result.reply }])
     } else {
@@ -122,12 +128,12 @@ function Conversation() {
           ))}
           {pending && <>
             <p className="chat-question">{pending}</p>
-            <p className="chat-answer chat-wait">
+            {partial ? <div className="chat-answer" aria-live="off" style={{ whiteSpace: 'pre-wrap' }}>{partial}</div> : <p className="chat-answer chat-wait">
               Changli is typing
               <span className="typing-dots" aria-hidden="true"><span /><span /><span /></span>
-            </p>
+            </p>}
           </>}
-          {error && <p className="delivery-error">{error} You can also <a href={'mailto:' + SITE.email}>email Adit</a>.</p>}
+          {error && <p className="delivery-error">{error} You can also <a href={'mailto:' + email}>email Adit</a>.</p>}
           {!turns.length && !pending && !error && suggestions.map(q => (
             <button className="chat-prompt" key={q} type="button" onClick={() => ask(q)}>{q}</button>
           ))}
@@ -144,14 +150,12 @@ function Conversation() {
   )
 }
 
-function MessageForm() {
+function MessageForm({ contactEmail }: { contactEmail: string }) {
   const [sending, setSending] = useState(false)
-  const [status, setStatus] = useState('')
-  const [draftUrl, setDraftUrl] = useState('')
+  const [feedback, setFeedback] = useState<{ success: true } | { success: false; error: string; draftUrl?: string }>()
 
   function clearFeedback() {
-    setStatus('')
-    setDraftUrl('')
+    setFeedback(undefined)
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -162,7 +166,7 @@ function MessageForm() {
     const value = (key: string) => String(fields.get(key) ?? '').trim()
     const [name, email, message] = ['name', 'email', 'message'].map(value)
     if (!name || !message) {
-      setStatus('Please enter your name and a message.')
+      setFeedback({ success: false, error: 'Please enter your name and a message.' })
       return
     }
     clearFeedback()
@@ -170,42 +174,53 @@ function MessageForm() {
     const result = await send('contact', { name, email, message })
     if (result.success) {
       form.reset()
-      setStatus('Message sent. Thanks for getting in touch!')
+      setFeedback({ success: true })
     } else {
       const body = [message, '', name, email].join('\n')
-      setDraftUrl('mailto:' + SITE.email + '?subject=Portfolio%20inquiry&body=' + encodeURIComponent(body))
-      setStatus(result.error)
+      const draftUrl = 'mailto:' + contactEmail + '?subject=Portfolio%20inquiry&body=' + encodeURIComponent(body)
+      setFeedback({ success: false, error: result.error, draftUrl })
     }
     setSending(false)
   }
 
   return (
     <form className="message-form" onSubmit={submit} onInput={clearFeedback} data-reveal="" aria-label="Contact Adit">
-      <label>Your name<input name="name" autoComplete="name" required readOnly={sending} /></label>
-      <label>Email address<input type="email" name="email" pattern=".+@.+[.].+" title="Enter an address like you@example.com" autoComplete="email" required readOnly={sending} /></label>
-      <label className="message-body">Message<textarea name="message" rows={4} maxLength={2000} required readOnly={sending} /></label>
+      <label>Your name<input name="name" placeholder="Zayyan" autoComplete="name" required readOnly={sending} /></label>
+      <label>Email address<input type="email" name="email" placeholder="zayyan@example.com" pattern=".+@.+[.].+" title="Enter an address like you@example.com" autoComplete="email" required readOnly={sending} /></label>
+      <label className="message-body">Message<textarea name="message" placeholder="Hi Adit, we need a website for our game launch in June. Are you available?" rows={4} maxLength={2000} required readOnly={sending} /></label>
       <div className="message-controls">
         <button className="btn" type="submit" disabled={sending}>
           {sending ? 'Sending…' : 'Send message'} <Send aria-hidden="true" size={17} />
         </button>
-        <p role="status" className={draftUrl ? 'delivery-error' : ''}>
-          {status}{draftUrl && <> <a href={draftUrl}>Open this draft in your email app.</a></>}
+        <p role="status">
+          {feedback && (feedback.success ? (
+            <span className="delivery-success">
+              <Check size={20} aria-hidden="true" />
+              <span><strong>Message sent!</strong> Thanks for reaching out.</span>
+            </span>
+          ) : (
+            <span className="delivery-error">
+              {feedback.error}{feedback.draftUrl && <> <a href={feedback.draftUrl}>Open this draft in your email app.</a></>}
+            </span>
+          ))}
         </p>
       </div>
     </form>
   )
 }
 
-export default function Contact() {
+export default function Contact({ profile }: { profile: PublicProfile }) {
   return (
     <section id="contact" data-section="contact" className="contact-section" aria-labelledby="contact-title">
       <div className="wrap contact-layout">
         <div className="contact-details" data-reveal="">
           <h2 id="contact-title">Let’s talk.</h2>
-          <p>I’m open to freelance work and collaborations on games and websites.</p>
-          <a className="contact-email" href={'mailto:' + SITE.email}>{SITE.email}</a>
+          <p>{profile.available ? 'I’m open to freelance work and collaborations on games and websites.'
+            : profile.available === false ? 'I’m not taking on new projects right now, but you can still get in touch.'
+            : 'Have a question about my work? Send me a message.'}</p>
+          <a className="contact-email" href={'mailto:' + profile.email}>{profile.email}</a>
           <div className="contact-socials">
-            {SOCIALS.map(({ label, href }) => (
+            {profile.socials.map(({ label, href }) => (
               <a key={href} href={href} target="_blank" rel="noopener noreferrer">
                 {label} <ArrowUpRight size={15} aria-hidden="true" />
               </a>
@@ -213,9 +228,9 @@ export default function Contact() {
           </div>
           <AskAdit />
         </div>
-        <MessageForm />
+        <MessageForm contactEmail={profile.email} />
       </div>
-      <Conversation />
+      <Conversation email={profile.email} />
     </section>
   )
 }

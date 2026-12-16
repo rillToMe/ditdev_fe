@@ -28,7 +28,7 @@ export default function Projects({ projects }: { projects: Summary[] }) {
   const [list, setList] = useState(false)
   return <section id="projects" className="wrap projects" data-section="projects" aria-labelledby="projects-heading">
     <div className="project-head" data-reveal="">
-      <h2 id="projects-heading">Selected projects</h2>
+      <h2 id="projects-heading">Projects</h2>
       <div role="group" aria-label="Project layout" className="layouts">
         <button type="button" onClick={() => setList(false)} aria-pressed={!list} aria-label="Grid view"><LayoutGrid size={20} /></button>
         <button type="button" onClick={() => setList(true)} aria-pressed={list} aria-label="List view"><List size={22} /></button>

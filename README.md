@@ -18,7 +18,7 @@ Buka [beranda lokal](http://localhost:3198). Untuk memakai backend lain, atur `A
 - Identitas, kontak dan media sosial disimpan di `src/data/site.ts`. CV ada di `public/cv.pdf`.
 - Halaman utama, detail proyek dan sitemap mengambil konten melalui `src/lib/portfolio.ts`. Interval revalidasi produksi 60 detik. Link numerik proyek tetap dialihkan ke slug judul.
 - Saat daftar proyek kosong atau layanan tidak tersedia, lima proyek GitHub dari `src/data/archive.ts` tampil sebagai cadangan. Gambar di `public/covers/` adalah ilustrasi. Unggahan asli dari API diutamakan. File ilustrasi utama ada di `public/island.svg` dan `public/studio.svg`.
-- Jika layanan terkait gagal, riwayat memakai data migrasi backend dan sertifikat memakai salinan dokumen asli dalam `public/archive/`. Daftar riwayat dan sertifikat yang memang dikosongkan melalui admin tetap kosong. Statistik dan XP hanya muncul bila datanya tersedia.
+- Jika layanan terkait gagal, riwayat memakai data migrasi backend. Sertifikat hanya berasal dari `GET /api/certificates`. Halaman membedakan daftar kosong dari layanan yang tidak tersedia. Statistik hanya muncul bila datanya tersedia.
 - Panel pengelolaan tetap berada di `/admin`. Autentikasi, pengiriman pesan, dan chat memerlukan backend. Formulir menawarkan draf email saat pengiriman tidak dapat dikonfirmasi.
 
 ## Verifikasi dan produksi

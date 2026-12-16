@@ -1,4 +1,4 @@
-import type { Certificate, Project, TimelineEntry } from '../types/api'
+import type { Project, TimelineEntry } from '../types/api'
 
 // Negative IDs keep these snapshots distinct from the API's serial IDs.
 // Dates are repository creation and last push times from the public GitHub feed.
@@ -147,15 +147,3 @@ export const archiveTimeline: TimelineEntry[] = [
     updated_at: '2026-11-30T14:55:03.886158Z',
   },
 ]
-
-// Metadata transcribed from the issued document in public/archive.
-export const pythonCertificate: Certificate = {
-  id: 23,
-  title: 'Python Fundamental',
-  provider: 'Aguna Course',
-  issue_date: '2024-10-13',
-  thumbnail: '/archive/python-fundamental.jpg',
-  pdf_file: '/archive/python-fundamental.pdf',
-  credential_url: null,
-  created_at: '2026-12-07T20:07:02.942216+07:00',
-}

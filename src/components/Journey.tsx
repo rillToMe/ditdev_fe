@@ -5,14 +5,13 @@ import './journey.css'
 
 function Credential({ certificate }: { certificate: Certificate }) {
   const { title, provider, issue_date, pdf_file, credential_url } = certificate
-  const date = new Date(issue_date ?? '')
   const image = getImageUrl(certificate.thumbnail)
   const pdf = getImageUrl(pdf_file)
   return <li className="credential" data-reveal="">
     {image && <img src={image} width="132" loading="lazy" alt="" />}
     <div>
       <h4>{title}</h4>
-      <p>{provider} {Number.isFinite(date.getTime()) && ' · ' + date.toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })}</p>
+      <p>{provider}{issue_date && ' · ' + issue_date}</p>
     </div>
     {(pdf || credential_url) && <div className="credential-actions">
       {pdf && <a className="text-link" href={pdf} target="_blank" rel="noopener noreferrer">View PDF <ArrowUpRight size={18} /></a>}
@@ -48,15 +47,15 @@ function Timeline({ entries, title, id }: { entries: TimelineEntry[], title: str
   </section>
 }
 
-export default function Journey({ education, work, certificates }: { education: TimelineEntry[], work: TimelineEntry[], certificates: Certificate[] }) {
+export default function Journey({ education, work, certificates }: { education: TimelineEntry[], work: TimelineEntry[], certificates: Certificate[] | null }) {
   return <section id="journey" className="journey wrap" data-section="journey" aria-labelledby="journey-heading">
     <h2 id="journey-heading" data-reveal="">My journey</h2>
     <Timeline id="education" title="Education" entries={education} />
     <Timeline id="work" title="Work Experience" entries={work} />
     <div className="certificates" id="certificates">
       <h3 data-reveal="">Certificates</h3>
-      {certificates.length > 0 ? <ul>{certificates.map(c => <Credential key={c.id} certificate={c} />)}</ul>
-        : <p>No certificates published yet.</p>}
+      {certificates?.length ? <ul>{certificates.map(c => <Credential key={c.id} certificate={c} />)}</ul>
+        : <p>{certificates ? 'No certificates published yet.' : 'Certificates are temporarily unavailable.'}</p>}
     </div>
   </section>
 }

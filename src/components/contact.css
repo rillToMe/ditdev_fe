@@ -76,6 +76,8 @@
   transition: border-color 180ms, box-shadow 180ms;
 }
 
+.message-form :is(input, textarea)::placeholder { color: #607288; }
+
 .message-form :is(input, textarea):focus {
   outline: 2px solid #006da7;
   outline-offset: 1px;
@@ -87,7 +89,17 @@
 .message-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .message-controls .btn { flex: none; }
 .message-controls p { flex: 1 1 15rem; font-size: 0.875rem; line-height: 1.6; }
-.message-controls p:empty { display: none; }
+.message-controls p:empty { position: absolute; }
+.delivery-success { display: flex; align-items: center; gap: 0.75rem; color: #155b49; }
+.delivery-success strong { display: block; font-size: 1rem; }
+.delivery-success svg {
+  flex: none;
+  box-sizing: content-box;
+  padding: 0.4rem;
+  border-radius: 50%;
+  color: white;
+  background: #13745a;
+}
 .delivery-error { color: #952f26; }
 .delivery-error a, .chat-answer a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 

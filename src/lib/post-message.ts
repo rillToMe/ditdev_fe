@@ -15,8 +15,17 @@ export async function postMessage(request: Request, endpoint: 'contact' | 'chat'
       method: 'POST',
       headers,
       body: await request.text(),
-      signal: AbortSignal.timeout(endpoint === 'chat' ? 30_000 : 12_000),
+      signal: endpoint === 'chat'
+        ? AbortSignal.any([request.signal, AbortSignal.timeout(65_000)])
+        : AbortSignal.timeout(12_000),
     })
+    if (endpoint === 'chat' && result.ok && result.headers.get('content-type')?.startsWith('application/x-ndjson')) {
+      return new Response(result.body, { headers: {
+        'Content-Type': 'application/x-ndjson',
+        'Cache-Control': 'no-store, no-transform',
+        'X-Accel-Buffering': 'no',
+      } })
+    }
     if (result.status < 500) {
       return Response.json(await result.json(), { status: result.status })
     }

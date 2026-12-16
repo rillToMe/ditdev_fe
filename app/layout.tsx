@@ -4,7 +4,7 @@ import { SITE } from '../src/data/site'
 import './globals.css'
 
 const title = SITE.name + ' — Game & Web Developer'
-const description = 'Games, web applications and experiments by Rahmat Aditya, a developer from Sumatera Barat, Indonesia.'
+const description = 'Games, web applications and experiments by Rahmat Aditya, a game and web developer.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

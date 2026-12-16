@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  LayoutDashboard, FolderOpen, Award, TrendingUp, Database,
+  LayoutDashboard, FolderOpen, Award, TrendingUp, Database, User,
   RefreshCw, LogOut, Menu, Asterisk, ArrowUpRight, CalendarDays, Sun, Moon, BookOpen, BriefcaseBusiness, X,
 } from 'lucide-react'
 import api from '../services/api'
@@ -9,13 +9,14 @@ import type { Admin, Certificate, Project, Stat, TimelineEntry } from '../../typ
 import type { LucideIcon } from 'lucide-react'
 import type { Theme } from '../theme'
 import ProjectsManager from '../components/ProjectsManager'
+import ProfileManager from '../components/ProfileManager'
 import CertificatesManager from '../components/CertificatesManager'
 import StatsManager from '../components/StatsManager'
 import RagManager from '../components/RagManager'
 import TimelineManager from '../components/TimelineManager'
 import Overview from '../components/Overview'
 
-export type SectionKey = 'overview' | 'projects' | 'certificates' | 'journey' | 'work' | 'stats' | 'rag'
+export type SectionKey = 'overview' | 'profile' | 'projects' | 'certificates' | 'journey' | 'work' | 'stats' | 'rag'
 
 interface NavItem {
   key: SectionKey
@@ -25,6 +26,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { key: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { key: 'profile', label: 'Profile', icon: User },
   { key: 'projects', label: 'Projects', icon: FolderOpen },
   { key: 'certificates', label: 'Certificates', icon: Award },
   { key: 'journey', label: 'Education', icon: BookOpen },
@@ -35,6 +37,7 @@ const NAV_ITEMS: NavItem[] = [
 
 const PAGE_META: Record<SectionKey, { title: string; sub: string }> = {
   overview: { title: 'Overview', sub: 'A snapshot of your portfolio content' },
+  profile: { title: 'Profile', sub: 'Public contact details and availability' },
   projects: { title: 'Projects', sub: 'Create, edit and remove portfolio projects' },
   certificates: { title: 'Certificates', sub: 'Manage your achievements and credentials' },
   journey: { title: 'Education', sub: 'Schools and academic programs' },
@@ -123,6 +126,7 @@ export default function Dashboard({ admin, onLogout, theme, onToggleTheme }: Das
   useEffect(() => { loadData() }, [loadData])
 
   const handleRefresh = async () => {
+    if (active === 'profile') return loadData()
     setRefreshing(true)
     try {
       const [p, c, s] = await Promise.all([
@@ -149,6 +153,7 @@ export default function Dashboard({ admin, onLogout, theme, onToggleTheme }: Das
 
   const counts: Record<SectionKey, number | null> = {
     overview: null,
+    profile: null,
     projects: projects.length,
     certificates: certificates.length,
     journey: timeline.filter(entry => entry.category === 'education').length,
@@ -317,6 +322,7 @@ export default function Dashboard({ admin, onLogout, theme, onToggleTheme }: Das
                     onUpdate={loadData}
                   />
                 )}
+                {active === 'profile' && <ProfileManager />}
                 {active === 'projects' && <ProjectsManager projects={projects} onUpdate={loadData} />}
                 {active === 'certificates' && <CertificatesManager certificates={certificates} onUpdate={loadData} />}
                 {active === 'journey' && <TimelineManager category="education" entries={timeline.filter(entry => entry.category === 'education')} error={timelineError} onUpdate={loadTimeline} />}

@@ -5,6 +5,7 @@ import type {
   Certificate,
   CertificateInput,
   LoginCredentials,
+  Profile,
   Project,
   ProjectInput,
   RagStatusResponse,
@@ -67,6 +68,14 @@ const api = {
 
   verify(): Promise<{ success: boolean; admin: Admin }> {
     return this.request<{ success: boolean; admin: Admin }>('/auth/verify')
+  },
+
+  getProfile() {
+    return this.request<ApiResponse<Profile>>('/profile', { skipAuth: true })
+  },
+
+  updateProfile(profile: Profile) {
+    return this.request<ApiResponse<Profile>>('/profile', { method: 'PUT', body: JSON.stringify(profile) })
   },
 
   // Projects
