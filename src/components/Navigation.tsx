@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import BrandMascot from './BrandMascot'
 
 const items = ['Home', 'Projects', 'About', 'Skills', 'Journey']
 
@@ -70,7 +71,10 @@ export default function Navigation({ detail = false }: { detail?: boolean }) {
       onKeyDown={event => { if (event.key === 'Escape') { close(); toggle.current?.focus() } }}>
       <div className="wrap mast-row">
         <Link className="brand" href={href('home')} onClick={close} aria-label="DitDev home">
-          <img src="/icon.svg" width="37" height="30" alt="" />ditdev
+          <BrandMascot />
+          <span className="brand-wordmark" aria-hidden="true">
+            {'ditdev'.split('').map((letter, index) => <span key={index}>{letter}</span>)}
+          </span>
         </Link>
         <button ref={toggle} type="button" className="nav-toggle" onClick={() => setOpen(!open)}
           aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="sections">

@@ -1,0 +1,118 @@
+.brand-mascot {
+  --mascot-look-x: 0px; --mascot-look-y: 0px; --mascot-lean: 0deg;
+  position: relative; isolation: isolate; display: block; flex: none; width: 37px; height: 30px;
+}
+.brand-mascot::before {
+  content: ''; position: absolute; inset: -19px -15px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse, #5acbff38, #74d8ff00 70%);
+  opacity: 0; transform: scale(.65); transition: opacity .4s, transform .6s var(--ease);
+}
+.brand-mascot__float, .brand-mascot__steer, .brand-mascot__greeting { display: block; width: 100%; height: 100%; }
+.brand-mascot__float { animation: mascot-float 5.2s ease-in-out infinite; }
+.brand-mascot__steer { transform: rotate(var(--mascot-lean)); transition: transform .38s var(--ease); }
+.brand-mascot__greeting { transform-origin: 50% 90%; }
+.brand-mascot__sprite { display: block; width: 100%; height: 100%; overflow: visible; }
+.brand-mascot__shadow {
+  position: absolute; left: 17%; right: 17%; bottom: -5px; height: 4px;
+  background: #046cc3; opacity: .12; animation: mascot-shadow 5.2s ease-in-out infinite;
+  clip-path: polygon(17% 0,83% 0,83% 25%,100% 25%,100% 75%,83% 75%,83% 100%,17% 100%,17% 75%,0 75%,0 25%,17% 25%);
+}
+.brand-mascot__face {
+  transform: translate(var(--mascot-look-x), var(--mascot-look-y));
+  transition: transform .3s var(--ease);
+}
+.brand-mascot__blink { transform-origin: 13px 9px; animation: mascot-blink 7.4s linear infinite; }
+.brand-mascot__eyes, .brand-mascot__mouth { opacity: 1; transition: opacity .12s; }
+.brand-mascot__happy, .brand-mascot__smile, .brand-mascot__cheeks { opacity: 0; transition: opacity .12s; }
+.brand-mascot__sheen { opacity: 0; }
+.brand-mascot__spark {
+  position: absolute; width: 7px; height: 7px; pointer-events: none; opacity: 0; background: #edfaff;
+  clip-path: polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%);
+}
+.brand-mascot__spark--one { --spark-x: -4px; --spark-y: -9px; left: -9px; top: 2px; background: #159aff; }
+.brand-mascot__spark--two { --spark-x: 5px; --spark-y: -10px; right: -5px; top: -8px; width: 9px; height: 9px; background: #fff5c5; }
+.brand-mascot__spark--three { --spark-x: -6px; --spark-y: 4px; left: -5px; bottom: -3px; width: 4px; height: 4px; background: #74d8ff; }
+.brand-mascot__spark--four { --spark-x: 7px; --spark-y: 4px; right: -9px; bottom: 2px; width: 4px; height: 4px; background: #159aff; }
+.brand-wordmark { display: inline-flex; }
+.brand-wordmark > span { display: inline-block; transform-origin: 50% 80%; }
+
+/* A short greeting plays once per interaction; the quieter idle rhythm continues beneath it. */
+.brand[data-greeting] .brand-mascot__greeting { animation: mascot-greet 1.15s both; }
+.brand[data-greeting] .brand-mascot__shadow { animation: mascot-landing 1.15s both; }
+.brand[data-greeting] .brand-mascot__sheen { animation: mascot-sheen .75s .2s both; }
+.brand[data-greeting] .brand-mascot__spark { animation: mascot-spark .7s .13s both; }
+.brand[data-greeting] .brand-mascot__spark--two { animation-delay: .24s; }
+.brand[data-greeting] .brand-mascot__spark--three { animation-delay: .34s; }
+.brand[data-greeting] .brand-mascot__spark--four { animation-delay: .42s; }
+.brand[data-greeting] .brand-wordmark > span { animation: mascot-letter .62s .15s both; }
+.brand[data-greeting] .brand-wordmark > span:nth-child(2) { animation-delay: .19s; }
+.brand[data-greeting] .brand-wordmark > span:nth-child(3) { animation-delay: .23s; }
+.brand[data-greeting] .brand-wordmark > span:nth-child(4) { animation-delay: .27s; }
+.brand[data-greeting] .brand-wordmark > span:nth-child(5) { animation-delay: .31s; }
+.brand[data-greeting] .brand-wordmark > span:nth-child(6) { animation-delay: .35s; }
+.brand:is(:focus-visible, [data-greeting]) .brand-mascot::before { opacity: 1; transform: scale(1); }
+.brand:is(:focus-visible, [data-greeting]) :is(.brand-mascot__eyes, .brand-mascot__mouth) { opacity: 0; }
+.brand:is(:focus-visible, [data-greeting]) :is(.brand-mascot__happy, .brand-mascot__smile) { opacity: 1; }
+.brand:is(:focus-visible, [data-greeting]) .brand-mascot__cheeks { opacity: .8; }
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover .brand-mascot::before { opacity: 1; transform: scale(1); }
+  .brand:hover :is(.brand-mascot__eyes, .brand-mascot__mouth) { opacity: 0; }
+  .brand:hover :is(.brand-mascot__happy, .brand-mascot__smile) { opacity: 1; }
+  .brand:hover .brand-mascot__cheeks { opacity: .8; }
+}
+.brand-mascot[data-resting=true], .brand-mascot[data-resting=true] * { animation-play-state: paused !important; }
+
+@keyframes mascot-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  28% { transform: translateY(-2.5px) rotate(-2deg); }
+  62% { transform: translateY(-1px) rotate(1.5deg); }
+  82% { transform: translateY(-3px) rotate(-.7deg); }
+}
+@keyframes mascot-shadow {
+  0%, 100% { transform: scaleX(1); opacity: .12; }
+  28% { transform: scaleX(.78); opacity: .07; }
+  62% { transform: scaleX(.92); opacity: .1; }
+  82% { transform: scaleX(.74); opacity: .06; }
+}
+@keyframes mascot-blink {
+  0%, 35%, 38%, 72%, 75%, 79%, 82%, 100% { transform: scaleY(1); }
+  36.5%, 73.5%, 80.5% { transform: scaleY(.08); }
+}
+@keyframes mascot-greet {
+  0% { transform: translateY(0) rotate(0) scale(1); animation-timing-function: ease-in; }
+  12% { transform: translateY(2px) rotate(-7deg) scale(1.12,.86); animation-timing-function: cubic-bezier(.16,.8,.3,1); }
+  37% { transform: translateY(-10px) rotate(10deg) scale(.94,1.08); animation-timing-function: ease-in-out; }
+  54% { transform: translateY(-8px) rotate(-9deg) scale(1.03,.98); animation-timing-function: ease-in; }
+  72% { transform: translateY(1px) rotate(3deg) scale(1.12,.87); animation-timing-function: ease-out; }
+  86% { transform: translateY(-3px) rotate(-2deg) scale(.98,1.03); animation-timing-function: ease-in-out; }
+  100% { transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes mascot-landing {
+  0%, 100% { transform: scaleX(1); opacity: .12; }
+  12%, 72% { transform: scaleX(1.12); opacity: .17; }
+  37%, 54% { transform: scaleX(.56); opacity: .04; }
+  86% { transform: scaleX(.82); opacity: .08; }
+}
+@keyframes mascot-sheen {
+  0% { opacity: 0; transform: translateX(-8px); }
+  20%, 55% { opacity: .48; }
+  100% { opacity: 0; transform: translateX(37px); }
+}
+@keyframes mascot-spark {
+  0% { opacity: 0; transform: translate(0,3px) scale(0); animation-timing-function: cubic-bezier(.2,.8,.3,1); }
+  35% { opacity: 1; transform: translate(0,-2px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--spark-x),var(--spark-y)) scale(.2); }
+}
+@keyframes mascot-letter {
+  0%, 100% { transform: translateY(0); }
+  36% { transform: translateY(-2.5px); }
+  68% { transform: translateY(.6px); }
+}
+@media (max-width: 820px) {
+  .brand-mascot { width: 31px; height: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-mascot, .brand-mascot *, .brand-mascot::before, .brand-wordmark > span { animation: none !important; transition: none !important; }
+  .brand-mascot__float, .brand-mascot__steer, .brand-mascot__greeting, .brand-mascot__face { transform: none; }
+  .brand-mascot__sheen, .brand-mascot__spark { display: none; }
+}

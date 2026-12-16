@@ -46,8 +46,6 @@ button:not(:disabled), summary { cursor: pointer; }
 .mast.docked { background: white; box-shadow: 0 1px 0 #11305913; }
 .mast-row { height: var(--header); display: flex; align-items: center; justify-content: space-between; }
 .brand { display: inline-flex; gap: .55rem; align-items: center; font-size: 1.72rem; font-weight: 800; line-height: 1; letter-spacing: -.064em; }
-.brand img { transition: transform .45s var(--ease); }
-.brand:hover img { transform: translateY(-3px) rotate(-10deg); }
 .mast nav { display: flex; align-items: center; gap: clamp(1.25rem, 3vw, 3rem); }
 .mast nav a { position: relative; padding-block: .75rem; font-size: .965rem; font-weight: 700; letter-spacing: -.02em; }
 .mast nav a::after {
@@ -90,7 +88,6 @@ button:not(:disabled), summary { cursor: pointer; }
   .nav-shade { display: block; position: fixed; inset: 0; z-index: 9; background: #07183d40; animation: appear .25s; }
   .talk { margin-left: auto; min-height: 40px; font-size: .88rem; padding: .65rem 1rem; }
   .brand { font-size: 1.45rem; gap: .4rem; }
-  .brand img { width: 31px; }
 }
 @media (max-width: 520px) {
   .btn:not(.talk) { font-size: clamp(.8rem, 3.5vw, .94rem); min-height: 48px; padding-inline: min(4.4vw,1.2rem); gap: .5rem; }
