@@ -1,6 +1,6 @@
 .contact-section {
   padding-block: clamp(4.5rem, 8vw, 8.5rem);
-  background: var(--mist);
+  background: linear-gradient(180deg, #fff 0%, #f4fcff 16%, var(--mist) 40%);
 }
 
 .contact-layout {
