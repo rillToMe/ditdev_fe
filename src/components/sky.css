@@ -32,16 +32,6 @@
 .social-row a { width: 44px; height: 44px; display: grid; place-items: center; transition: transform .3s var(--ease), color .25s; }
 .social-row a:hover { color: var(--blue); transform: translateY(-4px); }
 .island { position: relative; width: 102%; animation: arrive .95s .12s var(--ease) both; }
-.float { animation: hover-island 5s 1s ease-in-out infinite; }
-.float img { width: 100%; height: auto; }
-.speech { width: 19%; position: absolute; top: 1%; right: 16%; animation: pop .5s .68s var(--ease) both; transform-origin: 20% 100%; }
-.twinkle { position: absolute; width: 5%; aspect-ratio: 1; background: white; animation: shine 3s ease-in-out infinite;
-  clip-path: polygon(43% 0,57% 0,57% 27%,72% 27%,72% 42%,100% 42%,100% 58%,72% 58%,72% 73%,57% 73%,57% 100%,43% 100%,43% 73%,28% 73%,28% 58%,0 58%,0 42%,28% 42%,28% 27%,43% 27%);
-}
-.t1 { left: 9%; top: 21%; }
-.t2 { right: 5%; top: 28%; width: 3.5%; animation-delay: -1.5s; }
-.t3 { left: 1%; top: 69%; width: 3%; animation-delay: -2s; }
-.t4 { right: 11%; top: 76%; width: 4%; animation-delay: -1s; }
 .scenery { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .scenery i { position: absolute; width: 16%; aspect-ratio: 96 / 42; background: url(/cloud.svg) center/contain no-repeat; opacity: .82; animation: drift 18s ease-in-out infinite alternate; }
 .scenery i:nth-child(1) { left: -9%; top: 14%; }
@@ -63,9 +53,6 @@
 .social-row { animation-delay: .37s; }
 @keyframes rise { from { opacity: 0; transform: translateY(26px) scale(.98); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(36px) scale(.95); } }
-@keyframes pop { from { transform: scale(0); } 65% { transform: scale(1.09); } }
-@keyframes shine { 50% { transform: scale(.55); opacity: .55; } }
-@keyframes hover-island { 50% { transform: translateY(-12px); } }
 @keyframes drift { to { transform: translateX(4vw); } }
 @keyframes nudge { 50% { transform: translateY(5px); } }
 @media (min-width: 761px) and (max-height: 830px) {
@@ -119,6 +106,6 @@
   display: grid; place-items: center; transition: color .24s, border-color .24s;
 }
 .motion-control:hover { color: var(--ink); border-color: currentColor; }
-.sky:is(.offscreen, :has([data-paused=true])) :is(.float, .twinkle, .scenery i, .explore) { animation-play-state: paused; }
+.sky[data-motion-paused='true'] :is(.scenery i, .explore) { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .motion-control { display: none; } }
 
